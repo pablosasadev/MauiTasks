@@ -6,8 +6,11 @@ namespace MauiTasks.Models;
 
 public class LocalTask : INotifyPropertyChanged
 {
+   
     [PrimaryKey, AutoIncrement]
     public int LocalId { get; set; }
+
+    public int UserId { get; set; }
 
     public int? ServerId { get; set; }
 

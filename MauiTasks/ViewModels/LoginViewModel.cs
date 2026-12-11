@@ -7,6 +7,8 @@ namespace MauiTasks.ViewModels;
 public partial class LoginViewModel : ObservableObject
 {
     private readonly AuthService _auth;
+    
+    private readonly DatabaseService _db;
 
     [ObservableProperty]
     private string email = string.Empty;
@@ -32,9 +34,10 @@ public partial class LoginViewModel : ObservableObject
         ? "Already have an account? Sign In"
         : "Don't have an account? Register";
 
-    public LoginViewModel(AuthService auth)
+    public LoginViewModel(AuthService auth, DatabaseService db)
     {
         _auth = auth;
+        _db = db;
     }
 
     [RelayCommand]
@@ -79,6 +82,9 @@ public partial class LoginViewModel : ObservableObject
 
         if (success)
         {
+            var userId = await _auth.GetUserIdFromTokenAsync();
+            _db.SetCurrentUser(userId);
+
             await Shell.Current.GoToAsync("//TasksPage");
         }
         else

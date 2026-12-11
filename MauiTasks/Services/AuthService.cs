@@ -71,4 +71,16 @@ public class AuthService
         SecureStorage.Remove(UserKey);
         _http.DefaultRequestHeaders.Authorization = null;
     }
+
+    public async Task<int> GetUserIdFromTokenAsync()
+    {
+        var token = await GetTokenAsync();
+        if (string.IsNullOrEmpty(token)) return 0;
+
+        var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+        var jwt = handler.ReadJwtToken(token);
+        var userIdClaim = jwt.Claims.FirstOrDefault(c =>
+            c.Type == "nameid" || c.Type.EndsWith("nameidentifier"));
+        return userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
+    }
 }

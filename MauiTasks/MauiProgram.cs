@@ -22,15 +22,36 @@ namespace MauiTasks
             builder.Logging.AddDebug();
 #endif
 
-            // HTTP clients for TskManager API
+            // HTTP client for AuthService (development: accept self-signed cert, no proxy)
             builder.Services.AddHttpClient<AuthService>(client =>
             {
                 client.BaseAddress = new Uri("https://localhost:7234");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            })
+            .ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                var handler = new HttpClientHandler
+                {
+                    UseProxy = false,
+                    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+                };
+                return handler;
             });
 
+            // HTTP client for TaskApiService (development: accept self-signed cert, no proxy)
             builder.Services.AddHttpClient<TaskApiService>(client =>
             {
                 client.BaseAddress = new Uri("https://localhost:7234");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            })
+            .ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                var handler = new HttpClientHandler
+                {
+                    UseProxy = false,
+                    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+                };
+                return handler;
             });
 
             // Local services

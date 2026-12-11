@@ -102,7 +102,7 @@ public partial class TasksViewModel : ObservableObject
                     if (created != null)
                     {
                         await _db.MarkSyncedAsync(local, created.Id);
-                        local.ServerId = created.Id; // <-- CRITICAL: Update in-memory object
+                        local.ServerId = created.Id;
                         local.IsPendingSync = false;
                     }
                 }
@@ -127,7 +127,6 @@ public partial class TasksViewModel : ObservableObject
                         existingLocal.Title = server.Title;
                         existingLocal.Description = server.Description;
                         existingLocal.IsCompleted = server.IsCompleted;
-                        // Use a direct DB update that does NOT set IsPendingSync = true
                         await _db.UpdateWithoutPendingAsync(existingLocal);
                     }
                 }
@@ -163,6 +162,7 @@ public partial class TasksViewModel : ObservableObject
         }
     }
 
+    // Used by the checkbox in the UI to persist changes immediately
     public async Task SaveTaskDirectAsync(LocalTask task)
     {
         await _db.SaveTaskAsync(task);
